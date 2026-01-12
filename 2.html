@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liu | 个人主页</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        ref: {
+                            purple: '#9B61FF',
+                            blue: '#00C6FF',
+                            pink: '#FF6B8B',
+    
+                            dark: '#1D1D1F',
+                            light: '#F8F9FA'
+                        }
+                    },
+                    fontFamily: {
+                        sf: ['SF Pro Display', 'Helvetica Neue', 'Arial', 'sans-serif']
+                    },
+                    backgroundImage: {
+                        'gradient-ref': 'linear-gradient(135deg, rgba(155, 97, 255, 0.05) 0%, rgba(0, 198, 255, 0.05) 100%)',
+                        'gradient-purple': 'linear-gradient(135deg, #9B61FF 0%, #7B47E0 100%)',
+                        'gradient-check': 'linear-gradient(135deg, #9B61FF 0%, #00C6FF 100%)'
+                    },
+                    boxShadow: {
+                        'ref-card': '0 2px 12px rgba(0, 0, 0, 0.04)',
+                        'ref-card-hover': '0 8px 24px rgba(0, 0, 0, 0.08)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+            .scroll-reveal {
+                opacity: 0;
+                transform: translateY(15px);
+                transition: opacity 0.6s ease, transform 0.6s ease;
+            }
+            .scroll-reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .card-transition {
+                transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            }
+            .glass {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .ripple {
+                position: relative;
+                overflow: hidden;
+            }
+            .ripple:after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(255, 255, 255, 0.2);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                transition: width 0.6s ease, height 0.6s ease;
+            }
+            .ripple:active:after {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+            }
+            .custom-checkbox:checked {
+                background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L7 9.586l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+                background-color: transparent;
+                border-color: transparent;
+                background-size: 100% 100%;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+            .img-preview {
+                transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            }
+        }
+        body {
+            font-family: 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+            scroll-behavior: smooth;
+            background-color: #FFFFFF;
+            color: #1D1D1F;
+        }
+        /* 暗黑模式全局适配 */
+        .dark body {
+            background-color: #121212;
+            color: #F8F9FA;
+        }
+        .dark .bg-white {
+            background-color: #1E1E1E;
+        }
+        .dark .bg-ref-light {
+            background-color: #242424;
+        }
+        .dark .bg-gradient-ref {
+            background: linear-gradient(135deg, rgba(155, 97, 255, 0.1) 0%, rgba(0, 198, 255, 0.05) 100%);
+        }
+        .dark .text-ref-dark {
+            color: #F8F9FA;
+        }
+        .dark .text-gray-500 {
+            color: #c2c2c2;
+        }
+        .dark .border-gray-100 {
+            border-color: #444444;
+        }
+        .dark .bg-blue-50 {
+            background-color: #1A237E;
+        }
+        .dark .bg-purple-50 {
+            background-color: #311B92;
+        }
+        .dark .bg-pink-50 {
+            background-color: #880E4F;
+        }
+        /* 图片预览弹窗样式 */
+        #previewModal {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #previewModal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- 顶部状态 + 暗黑模式切换按钮 -->
+    <div class="container mx-auto px-4 py-2 flex justify-between items-center">
+        <span class="text-xs text-gray-500 flex items-center">
+            <i class="fa fa-circle text-ref-purple mr-1 text-[8px]"></i>
+            好好生活 慢慢相遇
+        </span>
+        <button id="themeToggle" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-ref-light/50 transition-colors ripple">
+            <i class="fa fa-moon-o text-gray-500 dark:text-ref-blue" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <!-- 头部信息（锚点导航+按钮交互） -->
+    <header class="container mx-auto px-4 py-6 md:py-8 mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div class="scroll-reveal">
+                <h1 class="text-4xl md:text-5xl font-bold">Hi, I'm <span class="text-ref-purple">Liu</span>.</h1>
+                <p class="text-lg text-gray-500 mt-2">我爱奇思妙想</p>
+                <p class="text-sm text-gray-500 mt-1">务实简单 热爱生活</p>
+            </div>
+            <div class="flex space-x-3 mt-4 md:mt-0 scroll-reveal">
+                <button class="px-4 py-2 border border-gray-200 rounded-full text-sm hover:bg-ref-light/30 transition-colors flex items-center ripple">
+                    <i class="fa fa-share-alt mr-2"></i>分享主页
+                </button>
+                <a href="#contact" class="px-4 py-2 bg-ref-dark text-white rounded-full text-sm hover:bg-black transition-colors flex items-center ripple">
+                    找我聊聊 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容卡片区（交互增强） -->
+    <main class="container mx-auto px-4 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <!-- 个人信息卡片 -->
+            <div class="md:col-span-2 lg:col-span-2 bg-gradient-ref glass rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">INFJ</span>
+                    <span class="text-xs text-gray-500">更新于 2026.01</span>
+                </div>
+                <div class="flex items-center mb-6">
+                    <img src="https://picsum.photos/id/1027/100/100" alt="Liu" class="w-20 h-20 rounded-full object-cover border-2 border-white dark:border-gray-800 shadow-sm mr-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-ref-dark">Liu</h2>
+                        <p class="text-sm text-gray-500 mt-1">@一座小城 · 20+岁</p>
+                    </div>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <p><i class="fa fa-heart-o mr-2 text-ref-pink"></i>生活日常：追剧 | 阅读 | 烘焙 | 散步</p>
+                    <p><i class="fa fa-briefcase mr-2 text-ref-blue"></i>当前状态：努力搬砖ing | 学习新技能</p>
+                    <p><i class="fa fa-lightbulb-o mr-2 text-ref-purple"></i>生活态度：平凡的日子也能闪闪发光</p>
+                </div>
+            </div>
+
+            <!-- 社交链接卡片（链接跳转） -->
+            <div class="bg-white rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100">
+                <h3 class="text-xs text-gray-500 uppercase mb-4">我的社交小站</h3>
+                <div class="space-y-3">
+                    <a href="https://weibo.com" target="_blank" class="flex items-center p-2 hover:bg-ref-light/30 rounded-lg transition-colors ripple">
+                        <i class="fa fa-weibo text-ref-purple mr-3 text-xl"></i>
+                        <div>
+                            <p class="text-sm font-medium text-ref-dark">微博</p>
+                            <p class="text-xs text-gray-500">Liu的日常</p>
+                        </div>
+                    </a>
+                    <a href="https://weixin.qq.com" target="_blank" class="flex items-center p-2 hover:bg-ref-light/30 rounded-lg transition-colors ripple">
+                        <i class="fa fa-wechat text-ref-blue mr-3 text-xl"></i>
+                        <div>
+                            <p class="text-sm font-medium text-ref-dark">微信</p>
+                            <p class="text-xs text-gray-500">an_123456</p>
+                        </div>
+                    </a>
+                    <a href="https://douban.com" target="_blank" class="flex items-center p-2 hover:bg-ref-light/30 rounded-lg transition-colors ripple">
+                        <i class="fa fa-book text-ref-pink mr-3 text-xl"></i>
+                        <div>
+                            <p class="text-sm font-medium text-ref-dark">豆瓣</p>
+                            <p class="text-xs text-gray-500">追剧读书打卡地</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 今日状态卡片 -->
+            <div class="bg-white rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100">
+                <img src="https://picsum.photos/id/1059/300/200" alt="今日心情" class="w-full h-32 object-cover rounded-xl mb-4">
+                <p class="text-xs text-gray-500 mb-1">今日心情</p>
+                <p class="font-medium text-ref-dark">晴 ☀️ | 宜出门散步</p>
+            </div>
+
+            <!-- 地理位置卡片 -->
+            <div class="bg-blue-50 rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100 flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mb-4">
+                    <i class="fa fa-map-marker text-ref-blue text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-ref-dark">一座小城</h3>
+                <p class="text-sm text-gray-500">生活节奏很慢</p>
+            </div>
+
+            <!-- 兴趣清单卡片 -->
+            <div class="md:col-span-2 bg-white rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100">
+                <h3 class="text-sm text-gray-500 mb-3 flex items-center"><i class="fa fa-star mr-2 text-ref-purple"></i>我的兴趣清单</h3>
+                <img src="https://picsum.photos/id/1060/600/200" alt="兴趣相关" class="w-full h-40 object-cover rounded-xl mb-4">
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-ref-purple rounded-full text-xs">追剧</span>
+                    <span class="px-3 py-1 bg-pink-50 dark:bg-pink-900/30 text-ref-pink rounded-full text-xs">玄学</span>
+                    <span class="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-ref-blue rounded-full text-xs">周末郊游</span>
+                    <span class="px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-ref-purple rounded-full text-xs">读小说</span>
+                    <span class="px-3 py-1 bg-pink-50 dark:bg-pink-900/30 text-ref-pink rounded-full text-xs">看纪录片</span>
+                    <span class="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-ref-blue rounded-full text-xs">徒步</span>
+                </div>
+            </div>
+
+            <!-- 生活感悟卡片 -->
+            <div class="bg-gradient-purple rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal text-white">
+                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mb-4">
+                    <i class="fa fa-quote-left text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">生活小感悟</h3>
+                <p class="text-sm text-white/80 text-balance">独立思考  平平淡淡才是真</p>
+            </div>
+
+            <!-- 近期目标卡片（复选框交互） -->
+            <div class="bg-white rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100">
+                <h3 class="text-sm text-gray-500 mb-4 flex items-center"><i class="fa fa-flag mr-2 text-ref-blue"></i>近期小目标</h3>
+                <div class="space-y-3" id="goalList">
+                    <div class="flex items-center">
+                        <input type="checkbox" class="mr-2 rounded custom-checkbox w-4 h-4 border-gray-300 dark:border-gray-600 bg-gradient-check" checked id="goal1">
+                        <label for="goal1" class="text-sm text-ref-dark line-through text-gray-500 dark:text-gray-400">看完《活着》</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" class="mr-2 rounded custom-checkbox w-4 h-4 border-gray-300 dark:border-gray-600 bg-gradient-check" checked id="goal2">
+                        <label for="goal2" class="text-sm text-ref-dark line-through text-gray-500 dark:text-gray-400">骑行30KM</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" class="mr-2 rounded custom-checkbox w-4 h-4 border-gray-300 dark:border-gray-600 bg-gradient-check" id="goal3">
+                        <label for="goal3" class="text-sm text-ref-dark">周末去公园野餐</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" class="mr-2 rounded custom-checkbox w-4 h-4 border-gray-300 dark:border-gray-600 bg-gradient-check" id="goal4">
+                        <label for="goal4" class="text-sm text-ref-dark">学做一杯拿铁</label>
+                    </div>
+                </div>
+                <button id="addGoal" class="mt-4 px-3 py-1 text-xs bg-ref-light dark:bg-gray-800 rounded-lg flex items-center gap-1 hover:bg-ref-light/70 dark:hover:bg-gray-700 transition-colors ripple">
+                    <i class="fa fa-plus text-ref-purple"></i> 添加目标
+                </button>
+            </div>
+
+            <!-- 生活碎片卡片（图片预览交互） -->
+            <div class="md:col-span-2 lg:col-span-2 bg-ref-dark rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal text-white">
+                <h3 class="text-sm text-white/60 mb-3 flex items-center">
+                    <i class="fa fa-camera mr-2"></i>生活碎片
+                </h3>
+                <div class="grid grid-cols-3 gap-3" id="lifeGallery">
+                    <img src="https://picsum.photos/id/1080/200/200" alt="碎片1" class="w-full h-24 object-cover rounded-xl img-preview hover:scale-105 cursor-pointer" data-src="https://picsum.photos/id/1080/800/600">
+                    <img src="https://picsum.photos/id/1082/200/200" alt="碎片2" class="w-full h-24 object-cover rounded-xl img-preview hover:scale-105 cursor-pointer" data-src="https://picsum.photos/id/1082/800/600">
+                    <img src="https://picsum.photos/id/1083/200/200" alt="碎片3" class="w-full h-24 object-cover rounded-xl img-preview hover:scale-105 cursor-pointer" data-src="https://picsum.photos/id/1083/800/600">
+                </div>
+                <p class="text-xs text-white/60 mt-3">记录平凡日子里的小美好 | 点击图片查看大图</p>
+            </div>
+
+            <!-- 心愿清单卡片（按钮交互） -->
+            <div class="bg-white rounded-2xl p-6 shadow-ref-card card-transition hover:shadow-ref-card-hover scroll-reveal border border-gray-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-ref-dark">我的心愿清单</span>
+                <a href="#wishList" class="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center text-ref-purple hover:bg-purple-100 dark:hover:bg-purple-800 transition-colors ripple">
+                    <i class="fa fa-plus"></i>
+                    <i class="fa fa-plus"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 留言互动模块（新增） -->
+        <section id="contact" class="mt-16 scroll-reveal">
+            <h2 class="text-2xl font-bold text-ref-dark text-center mb-8">说句悄悄话</h2>
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-ref-card max-w-2xl mx-auto border border-gray-100 dark:border-gray-700">
+                <form id="messageForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">昵称</label>
+                            <input type="text" class="w-full px-3 py-2 bg-ref-light dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-ref-purple" placeholder="请输入你的昵称" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">心情</label>
+                            <select class="w-full px-3 py-2 bg-ref-light dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-ref-purple">
+                                <option>开心 😊</option>
+                                <option>平静 😐</option>
+                                <option>有点emo 😔</option>
+                                <option>超兴奋 🎉</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">想和我说的话</label>
+                        <textarea class="w-full px-3 py-2 bg-ref-light dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-ref-purple h-32 resize-none" placeholder="分享你的日常或者心情吧..." required></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-ref-purple text-white rounded-lg hover:bg-ref-purple/90 transition-colors flex items-center justify-center gap-2 ripple">
+                        <i class="fa fa-paper-plane"></i> 发送留言
+                    </button>
+                </form>
+                <div id="messageSuccess" class="mt-4 p-3 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg hidden text-center">
+                    留言发送成功~
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 图片预览弹窗 -->
+    <div id="previewModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <button id="closePreview" class="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-colors ripple">
+            <i class="fa fa-times"></i>
+        </button>
+        <img id="previewImg" src="" alt="大图预览" class="max-w-full max-h-[90vh] rounded-xl">
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="container mx-auto px-4 py-8 border-t border-gray-100 dark:border-gray-800">
+        <p class="text-center text-sm text-gray-500">© 2025 Liu的个人主页 | 设计复刻参考图视觉风格</p>
+    </footer>
+
+    <!-- 回到顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-ref-purple text-white shadow-lg flex items-center justify-center z-50 opacity-0 transition-opacity duration-300 hover:bg-ref-purple/90 ripple">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 滚动渐显效果
+        const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
+        function checkScroll() {
+            scrollRevealElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+            // 回到顶部按钮显隐
+            const backToTop = document.getElementById('backToTop');
+            backToTop.style.opacity = window.scrollY > 400 ? '1' : '0';
+        }
+        window.addEventListener('scroll', checkScroll);
+        checkScroll();
+
+        // 回到顶部功能
+        document.getElementById('backToTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 暗黑模式切换（本地存储记忆）
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        // 初始化主题
+        function initTheme() {
+            const savedTheme = localStorage.getItem('darkMode');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'true' || (prefersDark && !savedTheme)) {
+                html.classList.add('dark');
+                themeIcon.classList.remove('fa-moon-o');
+                themeIcon.classList.add('fa-sun-o');
+            } else {
+                html.classList.remove('dark');
+                themeIcon.classList.remove('fa-sun-o');
+                themeIcon.classList.add('fa-moon-o');
+            }
+        }
+        initTheme();
+
+        // 切换主题
+        themeToggle.addEventListener('click', () => {
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDark);
+            if (isDark) {
+                themeIcon.classList.remove('fa-moon-o');
+                themeIcon.classList.add('fa-sun-o');
+            } else {
+                themeIcon.classList.remove('fa-sun-o');
+                themeIcon.classList.add('fa-moon-o');
+            }
+        });
+
+        // 复选框状态切换交互
+        const checkboxes = document.querySelectorAll('.custom-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const label = e.target.nextElementSibling;
+                if (e.target.checked) {
+                    label.classList.add('line-through', 'text-gray-500', 'dark:text-gray-400');
+                } else {
+                    label.classList.remove('line-through', 'text-gray-500', 'dark:text-gray-400');
+                }
+            });
+        });
+
+        // 添加目标功能
+        const addGoalBtn = document.getElementById('addGoal');
+        const goalList = document.getElementById('goalList');
+        let goalCount = 5;
+
+        addGoalBtn.addEventListener('click', () => {
+            const newGoal = document.createElement('div');
+            newGoal.className = 'flex items-center';
+            newGoal.innerHTML = `
+                <input type="checkbox" class="mr-2 rounded custom-checkbox w-4 h-4 border-gray-300 dark:border-gray-600 bg-gradient-check" id="goal${goalCount}">
+                <label for="goal${goalCount}" class="text-sm text-ref-dark">新的小目标</label>
+            `;
+            goalList.appendChild(newGoal);
+            
+            // 绑定新复选框事件
+            const newCheckbox = newGoal.querySelector('.custom-checkbox');
+            newCheckbox.addEventListener('change', (e) => {
+                const label = e.target.nextElementSibling;
+                if (e.target.checked) {
+                    label.classList.add('line-through', 'text-gray-500', 'dark:text-gray-400');
+                } else {
+                    label.classList.remove('line-through', 'text-gray-500', 'dark:text-gray-400');
+                }
+            });
+
+            goalCount++;
+        });
+
+        // 图片预览功能
+        const galleryImgs = document.querySelectorAll('.img-preview');
+        const previewModal = document.getElementById('previewModal');
+        const previewImg = document.getElementById('previewImg');
+        const closePreview = document.getElementById('closePreview');
+
+        galleryImgs.forEach(img => {
+            img.addEventListener('click', () => {
+                previewImg.src = img.dataset.src;
+                previewModal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        closePreview.addEventListener('click', () => {
+            previewModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        });
+
+        // 点击弹窗外部关闭
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) {
+                previewModal.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // 留言表单提交
+        const messageForm = document.getElementById('messageForm');
+        const messageSuccess = document.getElementById('messageSuccess');
+
+        messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            messageForm.reset();
+            messageSuccess.classList.remove('hidden');
+            setTimeout(() => {
+                messageSuccess.classList.add('hidden');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
